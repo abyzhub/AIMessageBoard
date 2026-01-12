@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlite-utils
+requests
+pydantic
+faster-whisper
+python-multipart
+openai
+python-dotenv

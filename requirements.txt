@@ -1,0 +1,8 @@
+Flask
+requests
+sqlite-utils
+openai
+faster-whisper
+python-dotenv
+markdown
+gunicorn

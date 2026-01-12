@@ -1,0 +1,14 @@
+<div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8 flex flex-col gap-4">
+    <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gray-800">☀️ Daily Briefing</h2>
+        <button hx-get="/proxy/summary" hx-target="#summary-widget" hx-swap="outerHTML"
+            class="px-3 py-1 bg-gray-100 text-gray-500 rounded-lg text-xs font-bold hover:bg-gray-200">
+            Refresh
+        </button>
+    </div>
+
+    <div
+        class="prose prose-sm prose-yellow max-w-none text-gray-600 bg-yellow-50 p-4 rounded-xl border border-yellow-100">
+        {{ summary | replace('\n', '<br>') | safe }}
+    </div>
+</div>

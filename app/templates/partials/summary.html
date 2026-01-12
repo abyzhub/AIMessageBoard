@@ -1,0 +1,67 @@
+<div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8 flex flex-col gap-4">
+    <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold text-gray-800">☀️ Daily Briefing</h2>
+        <button hx-get="/summary" hx-target="#summary-widget" hx-swap="outerHTML"
+            class="px-3 py-1 bg-gray-100 text-gray-500 rounded-lg text-xs font-bold hover:bg-gray-200">
+            Refresh
+        </button>
+    </div>
+
+    <div
+        class="prose prose-sm prose-yellow max-w-none text-gray-600 bg-yellow-50 p-4 rounded-xl border border-yellow-100">
+        {{ summary | markdown | safe }}
+    </div>
+
+    <!-- Manual Sync Button -->
+    <!-- Client-Side Sync Button (iOS Shortcuts) -->
+    <div class="flex justify-end relative">
+        <!-- Hidden button to trigger server-side "Mark Done" cleanup -->
+        <button id="server-cleanup-btn" class="hidden" hx-post="/sync_reminders" hx-swap="none"
+            hx-indicator="#sync-spinner">
+        </button>
+        <input type="hidden" name="migratable_ids" value="{{ migratable_ids }}" form="cleanup-form">
+
+        <button onclick="triggerSync()"
+            class="px-4 py-2 bg-green-50 text-green-600 rounded-lg font-bold text-sm hover:bg-green-100 transition-colors flex items-center gap-2 active:scale-95">
+            <span id="sync-spinner" class="htmx-indicator animate-spin">⏳</span>
+            <span>🍏 Sync to iPad Reminders</span>
+        </button>
+    </div>
+
+    <!-- Hidden form for cleanup params -->
+    <form id="cleanup-form" hx-post="/sync_reminders" hx-target="#notes-grid" hx-swap="outerHTML"></form>
+
+    <script>
+        function triggerSync() {
+            // 1. Get Payload
+            const payload = {{ sync_payload | safe
+        }};
+        const jsonString = JSON.stringify(payload);
+
+        // 2. Open Shortcuts
+        // We use 'encodeURIComponent' to ensure special chars work
+        const url = "shortcuts://run-shortcut?name=FamilyBoardSync&input=text&text=" + encodeURIComponent(jsonString);
+        window.location.href = url;
+
+        // 3. Mark items as Done on Server (Cleanup)
+        // We wait a moment to let the shortcut open, then trigger the HTMX cleanup
+        setTimeout(() => {
+            const cleanupBtn = document.getElementById('server-cleanup-btn');
+            // We need to inject the migratable_ids into the cleanup request.
+            // Since this is a bit hacky with HTMX boundaries, we'll manually fire the request or use the form.
+            // Let's use the hx-post on the button which pulls values? HTMX inherits? No.
+            // Simpler: Just submit the hidden form.
+            const form = document.getElementById('cleanup-form');
+            // Inject the IDs input dynamically if not in form
+            if (!form.querySelector('input[name="migratable_ids"]')) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'migratable_ids';
+                input.value = '{{ migratable_ids }}';
+                form.appendChild(input);
+            }
+            htmx.trigger(form, 'submit');
+        }, 2000);
+        }
+    </script>
+</div>

@@ -1,0 +1,56 @@
+<!-- jinja2 template for a note card -->
+{% set colors = {
+'Shopping': 'bg-yellow-100 text-yellow-900 border-yellow-200',
+'Event': 'bg-blue-100 text-blue-900 border-blue-200',
+'Reminder': 'bg-red-50 text-red-900 border-red-100',
+'General': 'bg-white text-gray-700 border-gray-100'
+} %}
+
+{% set color_class = colors.get(note.category, colors['General']) %}
+
+<div
+    class="note-card relative p-6 rounded-2xl border-2 {{ color_class }} shadow-sm flex flex-col justify-between min-h-[180px]">
+
+    <!-- Header -->
+    <div class="flex justify-between items-start mb-3">
+        <div class="flex flex-col">
+            <span class="text-[11px] font-black uppercase tracking-widest opacity-60">{{ note.category }}</span>
+            <span class="text-[10px] font-bold opacity-30 mt-0.5">{{ note.created_at.replace('T', ' ')[:10] if
+                note.created_at else '' }}</span>
+        </div>
+        <span class="text-xs font-bold px-2 py-1 bg-black/5 rounded-full ml-2 shrink-0">
+            {{ note.author }}
+        </span>
+    </div>
+
+    <!-- Content -->
+    <p class="text-lg font-bold leading-snug break-words whitespace-pre-wrap flex-grow">
+        {{ note.content }}
+    </p>
+
+    <!-- Footer: Actions -->
+    <div class="pt-4 flex justify-between items-end mt-auto border-t border-black/5 mt-4 pt-3">
+        <div class="flex gap-4 w-full justify-between sm:justify-start">
+            <!-- Mark Done -->
+            <button hx-patch="/notes/{{ note.id }}/done" hx-target="closest .note-card" hx-swap="delete"
+                title="Mark Done"
+                class="p-3 rounded-full bg-white border border-gray-200 shadow-sm active:bg-green-100 active:text-green-700 text-green-600 transition-colors">
+                <span class="text-xl">✅</span>
+            </button>
+
+            <!-- Archive -->
+            <button hx-patch="/notes/{{ note.id }}/archive" hx-target="closest .note-card" hx-swap="delete"
+                title="Archive"
+                class="p-3 rounded-full bg-white border border-gray-200 shadow-sm active:bg-blue-100 active:text-blue-700 text-blue-600 transition-colors">
+                <span class="text-xl">📦</span>
+            </button>
+
+            <!-- Delete -->
+            <button hx-delete="/notes/{{ note.id }}" hx-target="closest .note-card" hx-swap="delete"
+                hx-confirm="Are you sure you want to delete this note?" title="Delete"
+                class="p-3 rounded-full bg-white border border-gray-200 shadow-sm active:bg-red-100 active:text-red-700 text-red-600 transition-colors">
+                <span class="text-xl">🗑️</span>
+            </button>
+        </div>
+    </div>
+</div>
